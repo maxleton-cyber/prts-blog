@@ -19,8 +19,18 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      # SHA256 仓库下 actions/checkout 按 commit OID fetch 会失败，改为按分支名拉取
+      - name: Checkout site branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git init
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git fetch --depth 1 origin "${GITHUB_REF_NAME}"
+          git checkout --force FETCH_HEAD
+          git rev-parse --short HEAD
+          ls -la
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
