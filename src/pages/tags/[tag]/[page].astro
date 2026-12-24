@@ -1,0 +1,50 @@
+---
+import Base from '../../../layouts/Base.astro';
+import PostList from '../../../layouts/PostList.astro';
+import Pathnav from '../../../components/Pathnav.astro';
+import PageHeading from '../../../components/PageHeading.astro';
+import Pagination from '../../../components/Pagination.astro';
+import { getPosts } from '../../../posts';
+import { pageCount, slicePage } from '../../../pagination';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  const paths: {
+    params: { tag: string; page: string };
+    props: { posts: typeof posts; pages: number };
+  }[] = [];
+  for (const tag of new Set(posts.flatMap((p) => p.data.tags))) {
+    const filtered = posts.filter((p) => p.data.tags.includes(tag));
+    const pages = pageCount(filtered.length);
+    for (let n = 2; n <= pages; n++) {
+      paths.push({
+        params: { tag, page: String(n) },
+        props: { posts: filtered, pages },
+      });
+    }
+  }
+  return paths;
+}
+
+const { tag, page: pageParam } = Astro.params;
+const { posts: all, pages } = Astro.props;
+const page = Number(pageParam);
+if (!Number.isFinite(page) || page < 2 || page > pages) {
+  return Astro.redirect(`/tags/${tag}/`);
+}
+const posts = slicePage(all, page);
+const hrefFor = (n: number) => (n <= 1 ? `/tags/${tag}/` : `/tags/${tag}/${n}/`);
+---
+<Base title={`${tag} · 第 ${page} 页`} description={`标签「${tag}」· 第 ${page} 页`} rail={false}>
+  <Pathnav upHref={`/tags/${tag}/`} upLabel={tag!} here={`第 ${page} 页`} />
+  <PageHeading title={tag!} level={1} underline />
+  <p class="ak-fg-muted ak-fs-sm ak-mb-4">{all.length} 篇文章 · 第 {page} 页</p>
+  <PostList posts={posts} emptyTitle="该标签下暂无文章" />
+  <Pagination
+    page={page}
+    pageCount={pages}
+    hrefFor={hrefFor}
+    total={all.length}
+    label={`${tag} 标签分页`}
+  />
+</Base>

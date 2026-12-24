@@ -1,0 +1,110 @@
+---
+import { SITE } from '../site';
+import { getPosts } from '../posts';
+import ContactLinks from './ContactLinks.astro';
+
+const posts = await getPosts();
+const count = (list: string[]) =>
+  Object.entries(list.reduce<Record<string, number>>((m, k) => ({ ...m, [k]: (m[k] ?? 0) + 1 }), {}))
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'zh-CN'));
+
+const cats = count(posts.map((p) => p.data.category));
+const tags = count(posts.flatMap((p) => p.data.tags));
+
+const CAT_LIMIT = 5;
+const TAG_LIMIT = 12;
+const topCats = cats.slice(0, CAT_LIMIT);
+const topTags = tags.slice(0, TAG_LIMIT);
+const hasMoreCats = cats.length > CAT_LIMIT;
+const hasMoreTags = tags.length > TAG_LIMIT;
+---
+<div class="blog-sidebar ak-not-prose ak-flex-col ak-gap-4">
+  <section class="ak-card ak-card--accent-top">
+    <div class="ak-card__body blog-profile">
+      {SITE.avatar ? (
+        <img class="ak-avatar ak-avatar--xl" src={SITE.avatar} alt="" width="80" height="80" decoding="async" />
+      ) : (
+        <span class="ak-avatar ak-avatar--xl" aria-hidden="true">{SITE.author[0]}</span>
+      )}
+      <strong>{SITE.author}</strong>
+      <div class="ak-stat-row">
+        <div class="ak-stat">
+          <span class="ak-stat__label">文章</span>
+          <span class="ak-stat__value">{posts.length}</span>
+        </div>
+        <div class="ak-stat">
+          <span class="ak-stat__label">分类</span>
+          <span class="ak-stat__value">{cats.length}</span>
+        </div>
+        <div class="ak-stat">
+          <span class="ak-stat__label">标签</span>
+          <span class="ak-stat__value">{tags.length}</span>
+        </div>
+      </div>
+      <ContactLinks links={SITE.links} />
+    </div>
+  </section>
+
+  <section class="ak-panel">
+    <div class="ak-panel__head">
+      <h2 class="ak-panel__title">分类</h2>
+    </div>
+    <div class="ak-panel__body">
+      {cats.length === 0 ? (
+        <p class="ak-fs-sm ak-fg-muted ak-m-0">暂无分类</p>
+      ) : (
+        <>
+          <ul class="blog-side-list">
+            {topCats.map(([c, n]) => (
+              <li><a href={`/category/${c}/`}><span>{c}</span><span>{n}</span></a></li>
+            ))}
+          </ul>
+          {hasMoreCats && (
+            <a class="ak-chevrons blog-side-more" href="/category/">全部分类</a>
+          )}
+        </>
+      )}
+    </div>
+  </section>
+
+  <section class="ak-panel">
+    <div class="ak-panel__head">
+      <h2 class="ak-panel__title">标签</h2>
+    </div>
+    <div class="ak-panel__body">
+      {tags.length === 0 ? (
+        <p class="ak-fs-sm ak-fg-muted ak-m-0">暂无标签</p>
+      ) : (
+        <div class="ak-tags">
+          {topTags.map(([t]) => (
+            <a class="ak-tag ak-tag--outline" href={`/tags/${t}/`}>{t}</a>
+          ))}
+          {hasMoreTags && (
+            <a class="ak-tag ak-tag--outline blog-tag-more" href="/tags/" aria-label="全部标签" title="全部标签">…</a>
+          )}
+        </div>
+      )}
+    </div>
+  </section>
+
+  <section class="ak-panel">
+    <div class="ak-panel__head">
+      <h2 class="ak-panel__title">近期文章</h2>
+    </div>
+    <div class="ak-panel__body">
+      {posts.length === 0 ? (
+        <p class="ak-fs-sm ak-fg-muted ak-m-0">暂无文章</p>
+      ) : (
+        <ul class="blog-side-list blog-side-list--titles">
+          {posts.slice(0, 5).map((p) => (
+            <li>
+              <a class="ak-tip--wide" href={`/posts/${p.id}/`} data-ak-tip={p.data.title}>
+                <span class="blog-recent-title">{p.data.title}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  </section>
+</div>

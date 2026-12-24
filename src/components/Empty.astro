@@ -1,0 +1,14 @@
+---
+interface Props {
+  title?: string;
+  description?: string;
+  code?: string;
+}
+const { title = '暂无数据', description, code } = Astro.props;
+---
+<div class="ak-empty ak-not-prose" role="status">
+  {code ? <div class="ak-empty__code">{code}</div> : null}
+  <p class="ak-empty__title">{title}</p>
+  {description && <p class="ak-fs-sm ak-m-0">{description}</p>}
+  <slot name="extra" />
+</div>

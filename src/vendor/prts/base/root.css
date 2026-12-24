@@ -1,0 +1,19 @@
+/*! ═══════════════════════════════════════════════════════════════════════════
+ *  PRTS Design · base/root.css — 皮肤全局基底：html / body 的底色、选区、焦点环、滚动条、减弱动效
+ *  base/ 的第一个文件（MW：skins.akds.base 模块，只有 Arknights 皮肤加载）。原在 tokens.css 末尾「Global base」段，令牌改为生成后搬到这里。
+ *  正文字体 / 字号 / 行高 / 前景色不在这里：挂在 scope.css 的 body.skin-arknights / .ak-scope 上，组件不靠宿主的 body 继承。
+ *  依赖：tokens.css · scope.css
+ * ═══════════════════════════════════════════════════════════════════════════ */
+html { background: var(--ak-bg-canvas); }
+body { background: var(--ak-bg-canvas); }
+::selection { background: var(--ak-selection); }
+:focus-visible { outline: 2px solid var(--ak-focus); outline-offset: 2px; }
+* { scrollbar-color: var(--ak-scrollbar) transparent; scrollbar-width: thin; }
+*::-webkit-scrollbar { width: 8px; height: 8px; }
+*::-webkit-scrollbar-thumb { background: var(--ak-scrollbar); }
+/* 减弱动效：动画一生成就落在终态。负延迟与 MW 核心 accessibility 特性（mediawiki.skinning/accessibility.less，SkinModule 默认开，现网一直带着）一致——
+ * 这里不写的话预览 / 站外和现网不是一回事：现网动画在第 0 帧就结束，停住（animation-play-state: paused）的也照样派发 animationend，
+ * 拿动画当计时器的脚本必须自己判断减弱动效（首页轮播曾因此每帧切一张）。过渡时长核心是 0ms，这里保留 .01ms：transitionend 照常触发 */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-delay: -.01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}

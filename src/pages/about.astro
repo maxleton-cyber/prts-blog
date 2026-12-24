@@ -1,0 +1,41 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHeading from '../components/PageHeading.astro';
+import { SITE } from '../site';
+---
+<Base title="关于" description={`关于 ${SITE.author}。`} rail={false}>
+  <PageHeading title="关于" level={1} underline />
+
+  <section class="ak-panel">
+    <div class="ak-panel__head ak-panel__head--inverse">
+      <h2 class="ak-panel__title">个人终端<span class="ak-en" lang="en">PROFILE</span></h2>
+    </div>
+    <div class="ak-panel__body">
+      <p class="blog-lead ak-fg-2 ak-m-0">{SITE.intro}</p>
+    </div>
+  </section>
+
+  <div class="mw-body-content">
+    <div class="mw-parser-output">
+      <p>这里是 <strong>{SITE.author}</strong> 的个人终端，用来记录开发、折腾和游戏相关的笔记。</p>
+      <p>
+        本站基于 Astro 搭建，界面样式采用
+        <a href="https://mooncellwiki.github.io/prts-design/" rel="noopener noreferrer">PRTS Design</a>
+        。版权、转载与第三方素材说明见
+        <a href="/disclaimer/">声明</a>。
+      </p>
+      <h2>联系</h2>
+      <ul>
+        {SITE.links.map((l) => {
+          const mail = l.kind === 'email' || l.url.startsWith('mailto:');
+          const label = mail ? l.url.replace(/^mailto:/i, '') : l.name;
+          return (
+            <li>
+              <a href={l.url} rel={mail ? undefined : 'noopener noreferrer'}>{label}</a>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  </div>
+</Base>

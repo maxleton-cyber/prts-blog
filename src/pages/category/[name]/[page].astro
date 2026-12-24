@@ -1,0 +1,48 @@
+---
+import Base from '../../../layouts/Base.astro';
+import PostList from '../../../layouts/PostList.astro';
+import Pathnav from '../../../components/Pathnav.astro';
+import PageHeading from '../../../components/PageHeading.astro';
+import Pagination from '../../../components/Pagination.astro';
+import { getPosts } from '../../../posts';
+import { pageCount, slicePage } from '../../../pagination';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  const paths: { params: { name: string; page: string }; props: { posts: typeof posts; pages: number } }[] = [];
+  for (const name of new Set(posts.map((p) => p.data.category))) {
+    const filtered = posts.filter((p) => p.data.category === name);
+    const pages = pageCount(filtered.length);
+    for (let n = 2; n <= pages; n++) {
+      paths.push({
+        params: { name, page: String(n) },
+        props: { posts: filtered, pages },
+      });
+    }
+  }
+  return paths;
+}
+
+const { name, page: pageParam } = Astro.params;
+const { posts: all, pages } = Astro.props;
+const page = Number(pageParam);
+if (!Number.isFinite(page) || page < 2 || page > pages) {
+  return Astro.redirect(`/category/${name}/`);
+}
+const posts = slicePage(all, page);
+const hrefFor = (n: number) =>
+  n <= 1 ? `/category/${name}/` : `/category/${name}/${n}/`;
+---
+<Base title={`${name} · 第 ${page} 页`} description={`分类「${name}」· 第 ${page} 页`} rail={false}>
+  <Pathnav upHref={`/category/${name}/`} upLabel={name!} here={`第 ${page} 页`} />
+  <PageHeading title={name!} level={1} underline />
+  <p class="ak-fg-muted ak-fs-sm ak-mb-4">{all.length} 篇文章 · 第 {page} 页</p>
+  <PostList posts={posts} emptyTitle="该分类下暂无文章" />
+  <Pagination
+    page={page}
+    pageCount={pages}
+    hrefFor={hrefFor}
+    total={all.length}
+    label={`${name} 分类分页`}
+  />
+</Base>

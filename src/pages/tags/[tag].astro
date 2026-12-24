@@ -1,0 +1,39 @@
+---
+import Base from '../../layouts/Base.astro';
+import PostList from '../../layouts/PostList.astro';
+import Pathnav from '../../components/Pathnav.astro';
+import PageHeading from '../../components/PageHeading.astro';
+import Pagination from '../../components/Pagination.astro';
+import { getPosts } from '../../posts';
+import { pageCount, slicePage } from '../../pagination';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return [...new Set(posts.flatMap((p) => p.data.tags))].map((tag) => {
+    const filtered = posts.filter((p) => p.data.tags.includes(tag));
+    return {
+      params: { tag },
+      props: { posts: filtered, pages: pageCount(filtered.length) },
+    };
+  });
+}
+
+const { tag } = Astro.params;
+const { posts: all, pages } = Astro.props;
+const page = 1;
+const posts = slicePage(all, page);
+const hrefFor = (n: number) => (n <= 1 ? `/tags/${tag}/` : `/tags/${tag}/${n}/`);
+---
+<Base title={tag} description={`标签「${tag}」下的文章。`} rail={false}>
+  <Pathnav upHref="/tags/" upLabel="标签" here={tag!} />
+  <PageHeading title={tag!} level={1} underline />
+  <p class="ak-fg-muted ak-fs-sm ak-mb-4">{all.length} 篇文章</p>
+  <PostList posts={posts} emptyTitle="该标签下暂无文章" />
+  <Pagination
+    page={page}
+    pageCount={pages}
+    hrefFor={hrefFor}
+    total={all.length}
+    label={`${tag} 标签分页`}
+  />
+</Base>

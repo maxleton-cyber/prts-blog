@@ -1,0 +1,78 @@
+---
+import { SITE, type SiteLink } from '../site';
+
+interface Props {
+  links: SiteLink[];
+}
+const { links } = Astro.props;
+const uid = SITE.arknightsUid?.trim();
+
+const icons: Record<NonNullable<SiteLink['kind']>, string> = {
+  github:
+    'M12 2C6.48 2 2 6.58 2 12.26c0 4.52 2.87 8.35 6.84 9.71.5.09.68-.22.68-.49 0-.24-.01-.87-.01-1.71-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.63.07-.63 1 .07 1.53 1.06 1.53 1.06.89 1.56 2.34 1.11 2.91.85.09-.66.35-1.11.63-1.37-2.22-.26-4.56-1.14-4.56-5.07 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.31.1-2.73 0 0 .84-.27 2.75 1.05A9.2 9.2 0 0 1 12 6.84c.85 0 1.71.12 2.51.34 1.91-1.32 2.75-1.05 2.75-1.05.55 1.42.2 2.47.1 2.73.64.72 1.03 1.63 1.03 2.75 0 3.94-2.34 4.8-4.57 5.06.36.32.68.94.68 1.9 0 1.37-.01 2.47-.01 2.81 0 .27.18.59.69.49A10.03 10.03 0 0 0 22 12.26C22 6.58 17.52 2 12 2z',
+  email: 'M4 6h16v12H4V6zm0 0l8 7 8-7',
+  rss: 'M6 18a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM4 10.5c4.7 0 8.5 3.8 8.5 8.5M4 5c7.7 0 14 6.3 14 14',
+  link: 'M10 13a5 5 0 0 0 7.07 0l1.41-1.41a5 5 0 0 0-7.07-7.07L10 5.93M14 11a5 5 0 0 0-7.07 0L5.52 12.4a5 5 0 0 0 7.07 7.07L14 18.07',
+};
+---
+{(links.length > 0 || uid) && (
+  <nav class="blog-contacts" aria-label="联系方式">
+    {uid && (
+      <span class="ak-tip-anchor blog-ak-uid">
+        <button
+          type="button"
+          class="ak-btn ak-btn--outline ak-btn--icon ak-btn--sm"
+          data-ak-uid-toggle
+          aria-expanded="false"
+          aria-controls="ak-uid-tip"
+          aria-label="显示明日方舟 UID"
+        >
+          {/* 罗德岛标志（三角 + 国际象棋棋子），非自绘 */}
+          <img
+            class="ak-icon blog-ak-uid__mark"
+            src="/icons/arknights.png"
+            alt=""
+            width="22"
+            height="22"
+            decoding="async"
+          />
+        </button>
+        <div id="ak-uid-tip" class="ak-tooltip ak-tooltip--bottom blog-ak-uid__tip" role="tooltip" hidden>
+          <span class="blog-ak-uid__label">明日方舟 UID</span>
+          <strong class="blog-ak-uid__value">{uid}</strong>
+        </div>
+      </span>
+    )}
+
+    {links.map((l) => {
+      const kind = l.kind ?? 'link';
+      const d = icons[kind];
+      const mail = kind === 'email' || l.url.startsWith('mailto:');
+      return (
+        <a
+          class="ak-btn ak-btn--outline ak-btn--icon ak-btn--sm"
+          href={l.url}
+          target={mail ? undefined : '_blank'}
+          rel={mail ? undefined : 'noopener noreferrer'}
+          data-ak-tip={l.name}
+          aria-label={l.name}
+        >
+          <svg
+            class="ak-icon"
+            viewBox="0 0 24 24"
+            width="16"
+            height="16"
+            aria-hidden="true"
+            fill={kind === 'github' ? 'currentColor' : 'none'}
+            stroke={kind === 'github' ? 'none' : 'currentColor'}
+            stroke-width={kind === 'github' ? undefined : '2'}
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d={d} />
+          </svg>
+        </a>
+      );
+    })}
+  </nav>
+)}

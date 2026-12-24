@@ -1,0 +1,57 @@
+---
+import { SITE } from '../site';
+
+const waline = SITE.waline;
+const enabled = Boolean(waline?.enable && waline.serverURL);
+const serverURL = (waline?.serverURL || '').replace(/\/+$/, '');
+const lang = waline?.lang || 'zh-CN';
+---
+{enabled && (
+  <section class="blog-comments ak-not-prose" aria-labelledby="blog-comments-title">
+    <h2 class="blog-comments__title" id="blog-comments-title">评论</h2>
+    <div id="waline" class="blog-waline" data-waline-root></div>
+  </section>
+)}
+
+{enabled && (
+  <>
+    <link rel="stylesheet" href="https://unpkg.com/@waline/client@v3/dist/waline.css" />
+    <script define:vars={{ serverURL, lang }}>
+      window.__prtsWalineCfg = { serverURL, lang };
+
+      window.__prtsWalineMount = async () => {
+        const el = document.querySelector('[data-waline-root]');
+        const cfg = window.__prtsWalineCfg;
+        const prev = window.__prtsWalineInst;
+
+        if (prev) {
+          try {
+            prev.destroy?.();
+          } catch {}
+          window.__prtsWalineInst = null;
+        }
+
+        if (!el || !cfg?.serverURL) return;
+
+        const { init } = await import('https://unpkg.com/@waline/client@v3/dist/waline.js');
+        el.innerHTML = '';
+        window.__prtsWalineInst = init({
+          el,
+          serverURL: cfg.serverURL,
+          lang: cfg.lang || 'zh-CN',
+          path: window.location.pathname,
+          dark: 'html[data-theme="dark"]',
+        });
+      };
+
+      if (!window.__prtsWalineBound) {
+        window.__prtsWalineBound = true;
+        document.addEventListener('astro:page-load', () => {
+          window.__prtsWalineMount?.();
+        });
+      }
+
+      window.__prtsWalineMount();
+    </script>
+  </>
+)}

@@ -1,0 +1,33 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHeading from '../../components/PageHeading.astro';
+import Empty from '../../components/Empty.astro';
+import { getPosts } from '../../posts';
+
+const posts = await getPosts();
+const cats = Object.entries(
+  posts.reduce<Record<string, number>>((m, p) => {
+    m[p.data.category] = (m[p.data.category] ?? 0) + 1;
+    return m;
+  }, {}),
+).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'zh-CN'));
+---
+<Base title="分类" description="按分类浏览文章。" rail={false}>
+  <PageHeading title="分类" level={1} underline />
+  <p class="ak-fg-muted ak-fs-sm ak-mb-4">共 {cats.length} 个分类。</p>
+
+  {cats.length === 0 ? (
+    <Empty title="暂无分类" description="文章填写 category 后会显示在这里。" code="EMPTY" />
+  ) : (
+    <ul class="blog-cat-index ak-not-prose">
+      {cats.map(([c, n]) => (
+        <li>
+          <a href={`/category/${c}/`}>
+            <span class="blog-cat-index__name">{c}</span>
+            <span class="blog-cat-index__count">{n}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  )}
+</Base>

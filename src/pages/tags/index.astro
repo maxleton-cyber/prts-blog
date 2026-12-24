@@ -1,0 +1,24 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHeading from '../../components/PageHeading.astro';
+import Empty from '../../components/Empty.astro';
+import { getPosts } from '../../posts';
+
+const tags = [...new Set((await getPosts()).flatMap((p) => p.data.tags))].sort((a, b) =>
+  a.localeCompare(b, 'zh-CN'),
+);
+---
+<Base title="标签" description="按标签浏览文章。" rail={false}>
+  <PageHeading title="标签" level={1} underline />
+  <p class="ak-fg-muted ak-fs-sm ak-mb-4">共 {tags.length} 个标签。</p>
+
+  {tags.length === 0 ? (
+    <Empty title="暂无标签" description="文章添加 tags 后会显示在这里。" code="EMPTY" />
+  ) : (
+    <div class="ak-tags ak-not-prose">
+      {tags.map((t) => (
+        <a class="ak-tag ak-tag--lg ak-tag--outline" href={`/tags/${t}/`}>{t}</a>
+      ))}
+    </div>
+  )}
+</Base>

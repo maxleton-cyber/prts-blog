@@ -1,0 +1,28 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHeading from '../components/PageHeading.astro';
+import Empty from '../components/Empty.astro';
+import { getPosts } from '../posts';
+
+const posts = await getPosts();
+---
+<Base title="归档" description="按时间浏览全部文章。" rail={false}>
+  <PageHeading title="归档" level={1} underline />
+  <p class="ak-fg-muted ak-fs-sm ak-mb-4">共 {posts.length} 篇文章，按时间倒序。</p>
+
+  {posts.length === 0 ? (
+    <Empty title="暂无文章" description="发布第一篇文章后会出现在这里。" code="EMPTY" />
+  ) : (
+    <ul class="ak-timeline ak-not-prose">
+      {posts.map((p, i) => (
+        <li class={i === 0 ? 'is-active' : 'is-done'}>
+          <span class="ak-timeline__date">{p.data.date.toISOString().slice(0, 10)}</span>
+          <div class="ak-timeline__title">
+            <a href={`/posts/${p.id}/`}>{p.data.title}</a>
+          </div>
+          <div class="ak-timeline__desc">{p.data.category} · {p.data.summary}</div>
+        </li>
+      ))}
+    </ul>
+  )}
+</Base>

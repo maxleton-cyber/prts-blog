@@ -1,0 +1,30 @@
+---
+import Base from '../layouts/Base.astro';
+import PostList from '../layouts/PostList.astro';
+import PageHeading from '../components/PageHeading.astro';
+import Pagination from '../components/Pagination.astro';
+import { getPosts } from '../posts';
+import { PAGE_SIZE, pageCount, slicePage } from '../pagination';
+import { SITE } from '../site';
+
+const all = await getPosts();
+const total = all.length;
+const pages = pageCount(total);
+const page = 1;
+const posts = slicePage(all, page);
+const hrefFor = (n: number) => (n <= 1 ? '/' : `/page/${n}/`);
+---
+<Base>
+  <section class="ak-card ak-card--accent-left ak-halftone ak-halftone--l blog-hero ak-not-prose">
+    <span class="ak-corner ak-corner--lg ak-corner--tr" aria-hidden="true"></span>
+    <div class="ak-card__body">
+      <p class="blog-hero__en" lang="en">{SITE.en}</p>
+      <h1>{SITE.name}</h1>
+      <p>{SITE.intro}</p>
+    </div>
+  </section>
+
+  <PageHeading title="最新文章" level={2} underline asideHref="/archive/" asideLabel="全部归档" />
+  <PostList posts={posts} />
+  <Pagination page={page} pageCount={pages} hrefFor={hrefFor} total={total} label="文章列表分页" />
+</Base>

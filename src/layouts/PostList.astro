@@ -1,0 +1,43 @@
+---
+import Empty from '../components/Empty.astro';
+
+interface Props {
+  posts: Array<{
+    id: string;
+    data: {
+      title: string;
+      summary: string;
+      category: string;
+      date: Date;
+      cover?: string;
+      tags: string[];
+    };
+  }>;
+  emptyTitle?: string;
+  emptyDescription?: string;
+}
+const { posts, emptyTitle = '暂无文章', emptyDescription = '还没有发布的内容。' } = Astro.props;
+---
+{posts.length === 0 ? (
+  <Empty title={emptyTitle} description={emptyDescription} code="EMPTY" />
+) : (
+  <div class="blog-post-list ak-flex-col ak-gap-4 ak-not-prose">
+    {posts.map((p) => (
+      <a class="ak-card ak-card--horizontal ak-card--hover" href={`/posts/${p.id}/`}>
+        {p.data.cover && <img class="ak-card__media" src={p.data.cover} alt="" />}
+        <div class="ak-card__body">
+          <span class="ak-card__eyebrow">
+            {p.data.category} · {p.data.date.toISOString().slice(0, 10)}
+          </span>
+          <div class="ak-card__title">{p.data.title}</div>
+          <p class="ak-fs-sm ak-fg-2 ak-mb-2">{p.data.summary}</p>
+          <div class="ak-tags">
+            {p.data.tags.map((t) => (
+              <span class="ak-tag ak-tag--outline ak-tag--sm">{t}</span>
+            ))}
+          </div>
+        </div>
+      </a>
+    ))}
+  </div>
+)}

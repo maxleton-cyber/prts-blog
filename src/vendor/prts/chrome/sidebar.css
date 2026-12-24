@@ -1,0 +1,42 @@
+/*! PRTS Design · chrome/sidebar.css — Sidebar 侧栏 · 依赖：tokens.css · components/ */
+/* ═══ Sidebar ═══
+ *  内容来源两种都支持（见文档站 /guide/skin-template#侧栏与-menusidebar）：
+ *   a) MediaWiki:Sidebar 门户 → .ak-portlet > h3.ak-portlet__title + ul
+ *   b) PRTS #MenuSidebar 原始 wikitext 树 → p（分组标题）+ ul > li > (a|b) [+ ul …任意深度]
+ *  多层导航由 sidebar-tree.js 增强（桌面飞出、抽屉里就地展开）：li.ak-tree__branch(.is-open) > .ak-tree__label + button.ak-tree__toggle + ul.ak-tree__list
+ *  导轨不写 overscroll-behavior:contain（同目录导轨 / .ak-menu）：滚到头、或侧栏根本没有内滚时，滚轮照常带动页面；抽屉态（<1120，页面是锁住的）才写，见 responsive.css。
+ *  导轨限高 = 视口减去吸顶位置，再减 --_y：还没吸到页眉下时（首屏被头图露出段 --ak-keyart-reveal 往下推了一截）比吸顶位置低的那一截，sidebar-tree.js 随滚动 / 缩放写入，
+ *  吸住后为 0——导轨底边始终落在视口底边，首屏也看得到整条滚动条、只滚侧栏就能到底（同 Docusaurus 有公告条时给侧栏菜单补的 margin-bottom）。无 JS 时 --_y 是 0，首屏底下那一截要先滚一下页面。
+ */
+.ak-sidebar { position: sticky; top: calc(var(--ak-header-h) + var(--ak-space-6)); max-height: calc(100vh - var(--ak-header-h) - var(--ak-space-6) - var(--_y, 0px)); overflow-y: auto; font-size: var(--ak-fs-sm); scrollbar-width: thin; padding-right: 4px; }
+.ak-sidebar__panel { display: block; }
+.ak-portlet { margin-bottom: var(--ak-space-5); }
+/* 分组标题：门户 h3 / MW 原生 heading / 原始 p */
+.ak-portlet__title, .ak-sidebar .vector-menu-heading, .ak-sidebar h3, .ak-sidebar p { font: 700 var(--ak-fs-overline)/1 var(--ak-font-label); letter-spacing: var(--ak-tracking-overline); text-transform: uppercase; color: var(--ak-fg-muted); margin: 0 0 6px; padding: 3px 0 3px 10px; border-left: 2px solid var(--ak-theme-accent); display: flex; align-items: center; gap: 6px; }   /* 上下内边距对称：标题下没有横线，色条要以文字为中心，不能只往下伸；分组条用活动主色（--ak-theme-accent）：活动主题换色时侧栏跟着换，当前项 / 链接仍是 --ak-accent */
+.ak-sidebar ul + p, .ak-sidebar ul + h3, .ak-sidebar div + p { margin-top: var(--ak-space-5); }
+.ak-sidebar p:empty, .ak-sidebar li.mw-empty-elt, .ak-sidebar li:empty { display: none; }
+.ak-portlet ul, .ak-sidebar ul { list-style: none; margin: 0; padding: 0; }
+.ak-portlet li::before, .ak-sidebar li::before { display: none !important; }
+.ak-sidebar li { position: relative; }
+/* 行：链接 a / 非链接标签 b（PRTS 用粗体 b 表示有子级的分组项） */
+.ak-portlet li a, .ak-sidebar li a, .ak-sidebar li > b, .ak-sidebar li > span, .ak-sidebar li > .ak-tree__label { display: flex; align-items: center; gap: 8px; padding: 6px 10px; color: var(--ak-fg-secondary); font-weight: 400; text-decoration: none; border-left: 2px solid transparent; line-height: 1.4; transition: color var(--ak-dur-fast), background var(--ak-dur-fast), border-color var(--ak-dur-fast); cursor: pointer; }   /* 1.4：行高 = 6 + 20 + 6 = 32，与 .ak-tree__toggle 的 30px 对得齐；正文的 1.7 会把行撑到 34 */
+.ak-portlet li a:hover, .ak-sidebar li a:hover, .ak-sidebar li > b:hover, .ak-sidebar li > span:hover, .ak-sidebar .ak-tree__branch.is-peek > .ak-tree__label { color: var(--ak-fg); background: var(--ak-bg-hover); border-left-color: var(--ak-border-strong); text-decoration: none; }
+.ak-portlet li.is-active > a, .ak-portlet li.selected > a, .ak-sidebar li.is-active > a, .ak-sidebar li.selected > a, .ak-sidebar li.is-current > a, .ak-sidebar a.selflink, .ak-sidebar a.mw-selflink { color: var(--ak-accent); border-left-color: var(--ak-accent); font-weight: 700; background: var(--ak-accent-subtle); }
+.ak-sidebar a.selflink, .ak-sidebar a.mw-selflink { cursor: default; }
+.ak-sidebar a.external { background: none; padding-right: 10px; }   /* 去掉 MW 外链图标 */
+.ak-sidebar li > a.new { color: var(--ak-link-new); }   /* MW 红链 */
+.ak-sidebar li > span:not(.ak-tree__label) { flex-wrap: wrap; cursor: default; }   /* 非链接行（Widget 渲染成 <span>）：里面可以夹行内链接 */
+.ak-sidebar li > span:not(.ak-tree__label) a { color: var(--ak-link); }
+.client-nojs .ak-sidebar li > ul { display: block; }   /* 无 JS：所有层级展开 */
+.ak-overlay--sidebar, .ak-overlay--drawer { animation: ak-fade-in var(--ak-dur-fast) var(--ak-ease); }   /* 抽屉遮罩（.ak-overlay 本体在 components/dialog.css；由 JS 生成） */
+.ak-portlet li a .ak-icon { width: 16px; height: 16px; opacity: .7; }
+.ak-portlet--grid ul { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+.ak-portlet--grid li a { border: 1px solid var(--ak-border); padding: 8px; justify-content: center; text-align: center; font-size: var(--ak-fs-xs); }
+.ak-portlet--grid li a:hover { border-color: var(--ak-accent); }
+/* 可折叠门户（整组） */
+.ak-portlet--collapsible > .ak-portlet__title { cursor: pointer; user-select: none; }
+.ak-portlet--collapsible > .ak-portlet__title::after { content: ""; flex: none; margin-left: auto; margin-right: 11px; width: 10px; height: 10px; background: linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat, linear-gradient(currentColor, currentColor) center / 2px 0 no-repeat; transition: background-size var(--ak-dur-fast); }   /* 就地开合 = + / −（同树形态的切换钮、Panel）；右边距 11px：记号的中线与下面各行切换钮（宽 32px）的中线对齐 */
+.ak-portlet--collapsible.is-collapsed > .ak-portlet__title::after { background-size: 100% 2px, 2px 100%; }
+@media (forced-colors: active) { .ak-portlet--collapsible > .ak-portlet__title::after { forced-color-adjust: none; color: CanvasText; } }   /* 渐变画的记号在强制色下会被抹掉 */
+.ak-portlet--collapsible.is-collapsed > ul { display: none; }
+.ak-portlet--collapsible > .ak-portlet__title:focus-visible { outline: 2px solid var(--ak-accent); outline-offset: 2px; }

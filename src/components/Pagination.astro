@@ -1,0 +1,48 @@
+---
+import { pageTokens } from '../pagination';
+
+interface Props {
+  page: number;
+  pageCount: number;
+  /** 页码 → 链接；第 1 页通常是列表根路径 */
+  hrefFor: (page: number) => string;
+  label?: string;
+  total?: number;
+}
+const { page, pageCount: totalPages, hrefFor, label = '分页', total } = Astro.props;
+const tokens = pageTokens(page, totalPages);
+const prev = page > 1 ? page - 1 : null;
+const next = page < totalPages ? page + 1 : null;
+---
+{totalPages > 1 && (
+  <div class="blog-pagination ak-not-prose">
+    <nav class="ak-pagination" aria-label={label}>
+      {prev ? (
+        <a href={hrefFor(prev)} aria-label="上一页">‹</a>
+      ) : (
+        <a class="is-disabled" aria-disabled="true" aria-label="上一页">‹</a>
+      )}
+
+      {tokens.map((t) =>
+        t === 'ellipsis' ? (
+          <span class="ak-pagination__ellipsis">…</span>
+        ) : t === page ? (
+          <a class="is-active" href={hrefFor(t)} aria-current="page" aria-label={`第 ${t} 页`}>{t}</a>
+        ) : (
+          <a href={hrefFor(t)} aria-label={`第 ${t} 页`}>{t}</a>
+        ),
+      )}
+
+      {next ? (
+        <a href={hrefFor(next)} aria-label="下一页">›</a>
+      ) : (
+        <a class="is-disabled" aria-disabled="true" aria-label="下一页">›</a>
+      )}
+    </nav>
+    {typeof total === 'number' && (
+      <p class="ak-fs-sm ak-fg-muted ak-m-0">
+        共 {total} 篇 · 第 {page} / {totalPages} 页
+      </p>
+    )}
+  </div>
+)}

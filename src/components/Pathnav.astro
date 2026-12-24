@@ -1,0 +1,20 @@
+---
+interface Props {
+  homeHref?: string;
+  homeLabel?: string;
+  upHref: string;
+  upLabel: string;
+  here: string;
+  label?: string;
+}
+const {
+  homeHref = '/',
+  homeLabel = '首页',
+  upHref,
+  upLabel,
+  here,
+  label = '页面路径',
+} = Astro.props;
+---
+{/* 结构对齐 PRTS Pathnav2：首页图标 · 所属一览（箭头板）· 本页；勿在 span 间插入多余空白 */}
+<div class="ak-pathnav ak-not-prose" role="navigation" aria-label={label}><span class="ak-pathnav__home"><a href={homeHref}>{homeLabel}</a></span><span class="ak-pathnav__up"><a href={upHref}>{upLabel}</a></span><span class="ak-pathnav__here">{here}</span></div>

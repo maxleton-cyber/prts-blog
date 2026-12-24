@@ -1,0 +1,232 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Pathnav from '../../components/Pathnav.astro';
+import Message from '../../components/Message.astro';
+import PostAdjacent from '../../components/PostAdjacent.astro';
+import Comments from '../../components/Comments.astro';
+import { getPosts } from '../../posts';
+import { SITE } from '../../site';
+import { absoluteUrl, siteOrigin } from '../../lib/site-url';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post, i) => ({
+    params: { id: post.id },
+    props: {
+      post,
+      // 列表按日期倒序：上一篇 = 更新的一篇，下一篇 = 更早的一篇
+      prev: i > 0 ? { id: posts[i - 1].id, title: posts[i - 1].data.title } : null,
+      next: i < posts.length - 1 ? { id: posts[i + 1].id, title: posts[i + 1].data.title } : null,
+    },
+  }));
+}
+
+const { post, prev, next } = Astro.props;
+const { Content, headings } = await render(post);
+const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
+
+type TocNode = { slug: string; text: string; depth: number; children: TocNode[] };
+const tree: TocNode[] = [];
+for (const h of toc) {
+  const node: TocNode = { slug: h.slug, text: h.text, depth: h.depth, children: [] };
+  if (h.depth === 2) tree.push(node);
+  else if (tree.length) tree[tree.length - 1].children.push(node);
+  else tree.push(node);
+}
+
+const date = post.data.date.toISOString().slice(0, 10);
+const postUrl = absoluteUrl(`/posts/${post.id}/`);
+const cover = post.data.cover || SITE.ogImage || SITE.avatar;
+const origin = siteOrigin();
+---
+<Base
+  title={post.data.title}
+  description={post.data.summary}
+  ogType="article"
+  image={cover}
+  publishedTime={post.data.date}
+  tags={[post.data.category, ...post.data.tags]}
+  jsonLd={{
+    '@type': 'BlogPosting',
+    '@id': `${postUrl}#article`,
+    headline: post.data.title,
+    description: post.data.summary,
+    datePublished: post.data.date.toISOString(),
+    dateModified: post.data.date.toISOString(),
+    author: { '@id': `${origin}/#person` },
+    publisher: { '@id': `${origin}/#person` },
+    mainEntityOfPage: { '@type': 'WebPage', '@id': postUrl },
+    image: absoluteUrl(cover),
+    keywords: [post.data.category, ...post.data.tags].join(', '),
+    articleSection: post.data.category,
+    inLanguage: SITE.locale || 'zh-CN',
+    isPartOf: { '@id': `${origin}/#website` },
+  }}
+>
+  {tree.length > 0 && (
+    <aside class="ak-toc ak-not-prose" slot="toc" aria-label="本页目录">
+      <div class="ak-toc__inner">
+        <span class="ak-toc__title">目录</span>
+        <ul>
+          {tree.map((h2) => (
+            <li>
+              <a href={`#${h2.slug}`}>{h2.text}</a>
+              {h2.children.length > 0 && (
+                <ul>
+                  {h2.children.map((h3) => (
+                    <li>
+                      <a href={`#${h3.slug}`}>{h3.text}</a>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </aside>
+  )}
+
+  <Pathnav
+    upHref={`/category/${post.data.category}/`}
+    upLabel={post.data.category}
+    here={post.data.title}
+  />
+
+  <article class="ak-card blog-post">
+    {post.data.cover && (
+      <img class="ak-card__media" src={post.data.cover} alt="" />
+    )}
+    <div class="ak-card__body">
+      <span class="ak-card__eyebrow ak-not-prose">{post.data.category}</span>
+      <h1 class="blog-post__title">{post.data.title}</h1>
+      <div class="blog-post__meta ak-not-prose">
+        <time datetime={date}>{date}</time>
+        <a href={`/category/${post.data.category}/`}>{post.data.category}</a>
+        {post.data.tags.map((t) => (
+          <a class="ak-tag ak-tag--accent-soft ak-tag--sm" href={`/tags/${t}/`}>{t}</a>
+        ))}
+      </div>
+      {post.data.summary && (
+        <Message class="blog-post__summary" title="摘要">{post.data.summary}</Message>
+      )}
+      <div class="mw-body-content">
+        <div class="mw-parser-output">
+          <Content />
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <PostAdjacent prev={prev} next={next} />
+  <Comments />
+
+  <script>
+    const LANG_LABEL = {
+      csharp: 'C#',
+      cs: 'C#',
+      javascript: 'JS',
+      js: 'JS',
+      typescript: 'TS',
+      ts: 'TS',
+      tsx: 'TSX',
+      jsx: 'JSX',
+      python: 'Python',
+      py: 'Python',
+      bash: 'Bash',
+      sh: 'Shell',
+      shell: 'Shell',
+      json: 'JSON',
+      yaml: 'YAML',
+      yml: 'YAML',
+      html: 'HTML',
+      css: 'CSS',
+      scss: 'SCSS',
+      md: 'Markdown',
+      markdown: 'Markdown',
+      sql: 'SQL',
+      go: 'Go',
+      rust: 'Rust',
+      java: 'Java',
+      kotlin: 'Kotlin',
+      text: 'Text',
+      plaintext: 'Text',
+    };
+
+    const langLabel = (raw) => {
+      const key = raw.trim().toLowerCase();
+      if (!key) return '';
+      return LANG_LABEL[key] || raw.toUpperCase();
+    };
+
+    const enhanceCodeBlocks = () => {
+      document.querySelectorAll('.mw-parser-output pre.astro-code').forEach((pre) => {
+        if (pre.parentElement?.classList.contains('ak-codeblock')) return;
+        const lang = (pre.dataset.language || '').trim();
+        const wrap = document.createElement('div');
+        wrap.className = 'ak-codeblock';
+        if (lang) wrap.dataset.language = lang;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'ak-codeblock__copy';
+        btn.title = '复制代码';
+        btn.setAttribute('aria-label', '复制代码');
+        btn.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(pre.textContent ?? '');
+            btn.classList.add('is-copied');
+            window.setTimeout(() => btn.classList.remove('is-copied'), 2000);
+          } catch {
+            /* 无剪贴板权限时保持静默 */
+          }
+        });
+
+        const shown = langLabel(lang);
+        const nodes = [btn];
+        if (shown) {
+          const label = document.createElement('span');
+          label.className = 'ak-codeblock__lang';
+          label.textContent = shown;
+          nodes.push(label);
+        }
+
+        pre.replaceWith(wrap);
+        wrap.append(...nodes, pre);
+      });
+    };
+
+    const enhancePost = () => {
+      document.querySelectorAll('.mw-parser-output table').forEach((t) => {
+        t.classList.add('wikitable');
+        if (t.parentElement?.classList.contains('ak-table-scroll')) return;
+        const w = document.createElement('div');
+        w.className = 'ak-table-scroll';
+        w.tabIndex = 0;
+        t.replaceWith(w);
+        w.append(t);
+      });
+      document.querySelectorAll<HTMLButtonElement>('[data-ak-message-close]').forEach((btn) => {
+        if (btn.dataset.bound) return;
+        btn.dataset.bound = '1';
+        btn.addEventListener('click', () => btn.closest('.ak-message')?.remove());
+      });
+      enhanceCodeBlocks();
+    };
+
+    const spyToc = () => {
+      const links = [...document.querySelectorAll<HTMLAnchorElement>('.ak-toc li > a')];
+      if (!links.length) return;
+      const heads = links.map((l) => document.getElementById(decodeURIComponent(l.hash.slice(1))));
+      const i = Math.max(0, heads.findLastIndex((h) => h && h.getBoundingClientRect().top < 120));
+      document.querySelectorAll('.ak-toc li').forEach((li) => li.classList.remove('is-active'));
+      links[i]?.closest('li')?.classList.add('is-active');
+    };
+
+    document.addEventListener('astro:page-load', enhancePost);
+    enhancePost();
+    addEventListener('scroll', spyToc, { passive: true });
+    document.addEventListener('astro:page-load', spyToc);
+  </script>
+</Base>

@@ -1,0 +1,53 @@
+/*! PRTS Design · base/tables.css — Tables · wikitable / 数据表 · 依赖：tokens.css */
+/* ─── Tables ────────────────────────────────────────────────────────────── */
+.mw-parser-output table { border-collapse: collapse; border-spacing: 0; }
+/* border-collapse 要写在 .wikitable 自己身上，不能只靠上面那条：MediaWiki 有一批核心 PHP 生成的
+ * .wikitable 不在 .mw-parser-output 里（Special:Version 的软件 / 接入点 / 扩展 / 库表最典型），
+ * 那里 border-collapse 退回 separate + border-spacing 2px，每个单元格四边的 1px 变成一个个独立
+ * 的小框、彼此还留 2px 缝，再叠上表格自身的外框——就是「一堆线框套外框」的样子。 */
+.wikitable {
+  margin: var(--ak-space-4) 0; background: var(--ak-bg-surface); color: var(--ak-fg);
+  border: 1px solid var(--ak-border); font-size: var(--ak-fs-sm); line-height: 1.5;
+  border-collapse: collapse; border-spacing: 0;
+}
+.wikitable > * > tr > th, .wikitable > * > tr > td { border: 1px solid var(--ak-border); padding: .45em .7em; vertical-align: middle; }
+.wikitable > * > tr > th { background: var(--ak-bg-surface-2); font-weight: 700; text-align: center; color: var(--ak-fg); }
+/* 表头行的加粗底线只给「整行都是 th、且下一行是数据行」的那一行（多行表头只压最后一行）——PRTS 大量表格把 th 竖着当行头用（属性表 / 信息表），
+ * 早先给所有 th 一律 2px 底线，行头列每一格下面都多出一道，与右侧 td 的 1px 线对不齐、显得冗余。不支持 :has() 的浏览器退化为一律 1px，只靠底色区分。 */
+.wikitable > thead > tr:last-child:not(:has(td)) > th,
+.wikitable > tbody > tr:not(:has(td)):has(+ tr > td) > th { border-bottom: 2px solid var(--ak-border-strong); }
+.wikitable > thead > tr > th, .wikitable > tbody > tr:first-child > th { position: relative; }
+.wikitable caption { caption-side: top; text-align: left; font-weight: 700; padding: .4em 0; color: var(--ak-fg-secondary); font-size: var(--ak-fs-sm); }
+.wikitable.ak-striped > tbody > tr:nth-child(even) > td { background: var(--ak-bg-surface-2); }
+/* 行悬停只在写了 ak-hover 的表上有，默认没有：PRTS 大量 wikitable 的一行不是一条记录（属性表一行并排几组键值、导航 / 总览模板一行几个互不相干的格子、rowspan 的图标格），
+ * 整行变色标出的是并不存在的关联，还会盖掉模板给单元格上的底色。排在斑马纹之后：两个都写时悬停行照样变色。 */
+.wikitable.ak-hover > tbody > tr:hover > td { background: var(--ak-bg-hover); }
+.wikitable.ak-compact > * > tr > th, .wikitable.ak-compact > * > tr > td { padding: .25em .5em; }
+.wikitable.ak-dense { font-size: var(--ak-fs-xs); }
+.wikitable.ak-borderless, .wikitable.ak-borderless > * > tr > th, .wikitable.ak-borderless > * > tr > td { border-left: 0; border-right: 0; }
+.wikitable.ak-borderless { border-left: 0; border-right: 0; }
+.wikitable th.ak-th-accent { box-shadow: inset 0 3px 0 var(--ak-accent); }   /* 表头顶部色条画在格子内（collapse 表格里 border-image 无效，而 3px 的 border-top 会和 1px 的竖线斜接） */
+/* 数字列使用正文字体，Noto Sans SC 的数字默认等宽。Bender 在 ≤14px 常规字重下笔画偏细，斜杠 0 不易扫读。
+   .ak-num 等 HUD 数字类放进 td / th / 键值表 dd 时，由 arknights/table-numerals.css（B99）兜底回正文字体。 */
+.wikitable td.num, .wikitable .num { font-variant-numeric: tabular-nums; text-align: right; }
+.wikitable .ak-num { text-align: right; }
+/* sortable (jquery.tablesorter) */
+.jquery-tablesorter th.headerSort { cursor: pointer; padding-right: 1.6em; background-image: none; }
+.jquery-tablesorter th.headerSort::after { content: "⇅"; position: absolute; right: .5em; color: var(--ak-fg-subtle); font-size: .85em; }
+.jquery-tablesorter th.headerSortUp::after { content: "↑"; color: var(--ak-accent); }
+.jquery-tablesorter th.headerSortDown::after { content: "↓"; color: var(--ak-accent); }
+/* responsive wrapper: <div class="ak-table-scroll">…</div> */
+.ak-table-scroll { overflow-x: auto; max-width: 100%; margin: var(--ak-space-4) 0; -webkit-overflow-scrolling: touch; }
+.ak-table-scroll > .wikitable { margin: 0; }
+/* sticky header */
+.wikitable.ak-sticky-head > * > tr:first-child > th { position: sticky; top: var(--ak-header-h); z-index: 1; }
+/* Cargo / mw-datatable */
+.cargoTable, table.mw-datatable { border: 1px solid var(--ak-border); font-size: var(--ak-fs-sm); border-collapse: collapse; border-spacing: 0; }   /* 同上：mw-datatable 几乎只出现在特殊页面，即 .mw-parser-output 之外 */
+.cargoTable th, table.mw-datatable th { background: var(--ak-bg-surface-2); border: 1px solid var(--ak-border); padding: .4em .6em; }
+.cargoTable td, table.mw-datatable td { border: 1px solid var(--ak-border); padding: .4em .6em; }
+table.mw-datatable tr:hover td { background: var(--ak-bg-hover); }
+
+/* ─── 表格字号（阅读设置 ak-table-font-size，client-prefs.js；默认 auto = 跟着正文档位走、表格仍是 --ak-fs-sm）：
+ *  现网 MediaWiki:Mobile.css 在手机上把 .wikitable / .infobox 压到 x-small（Chrome 中文环境托到 12px）而正文是 13，有人就要「正文正常、表格更小」这种搭配——
+ *  所以表格的字号单独一项，与正文档位无关、写绝对值：xsmall 12。作用于 wikitext 表格、Cargo / 数据表、方舟数据表 .ak-table、infobox；.ak-dense 本来就是小一档的紧凑表，不再动它 */
+.ak-table-font-size-clientpref-xsmall .mw-body-content :is(.wikitable, .cargoTable, table.mw-datatable, .ak-table, .infobox):not(.ak-dense) { font-size: 0.75rem; }

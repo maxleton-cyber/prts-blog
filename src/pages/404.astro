@@ -1,0 +1,12 @@
+---
+import Base from '../layouts/Base.astro';
+import Empty from '../components/Empty.astro';
+---
+<Base title="页面不存在" description="找不到该页面。" noindex>
+  <Empty code="404" title="页面不存在" description="终端里没有这份档案。">
+    <div class="ak-flex ak-gap-2 ak-wrap ak-mt-4" slot="extra">
+      <a class="ak-btn ak-btn--primary ak-btn--sm" href="/">返回首页</a>
+      <a class="ak-btn ak-btn--outline ak-btn--sm" href="/archive/">浏览归档</a>
+    </div>
+  </Empty>
+</Base>

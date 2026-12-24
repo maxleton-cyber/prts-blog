@@ -1,0 +1,32 @@
+---
+interface Props {
+  title: string;
+  /** 英文副题：整页最多 1–2 处，成组区块标题不要写 */
+  en?: string;
+  level?: 1 | 2 | 3;
+  underline?: boolean;
+  stack?: boolean;
+  asideHref?: string;
+  asideLabel?: string;
+}
+const {
+  title,
+  en,
+  level = 1,
+  underline = true,
+  stack = false,
+  asideHref,
+  asideLabel,
+} = Astro.props;
+const Tag = `h${level}` as 'h1' | 'h2' | 'h3';
+---
+<div class:list={['ak-heading', { 'ak-heading--underline': underline, 'ak-heading--stack': stack }]}>
+  {stack && en && <span class="ak-heading__en" lang="en">{en}</span>}
+  <Tag class="ak-heading__title">{title}</Tag>
+  {!stack && en && <span class="ak-heading__en" lang="en">{en}</span>}
+  {asideHref && asideLabel && (
+    <span class="ak-heading__aside">
+      <a class="ak-chevrons" href={asideHref}>{asideLabel}</a>
+    </span>
+  )}
+</div>

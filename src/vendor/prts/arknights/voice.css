@@ -1,0 +1,41 @@
+/*! PRTS Design · arknights/voice.css — B11 语音条目 Voice · 依赖：tokens.css · decor/ */
+/* B11. 语音条目 */
+.ak-voice { display: flex; gap: 10px; padding: 10px 12px; border-bottom: 1px solid var(--ak-border-subtle); align-items: flex-start; }   /* 左边一枚或几枚 32px 动作钮（播放 / 下载），右边文字列吃剩余宽度 */
+.ak-voice > .ak-voice__play, .ak-voice > .ak-voice__download { flex: 0 0 auto; }
+.ak-voice > div { flex: 1 1 auto; min-width: 0; }
+.ak-voice__play { all: unset; width: 32px; height: 32px; display: grid; place-items: center; background: var(--ak-bg-inverse); color: var(--ak-fg-inverse); cursor: pointer; }
+.ak-voice__play::before { content: ""; width: 0; height: 0; border-style: solid; border-width: 6px 0 6px 10px; border-color: transparent transparent transparent currentColor; margin-left: 2px; }
+.ak-voice__play.is-playing::before { width: 10px; height: 12px; border: 0; border-left: 3px solid currentColor; border-right: 3px solid currentColor; margin: 0; }
+.ak-voice__play:hover { background: var(--ak-accent); color: var(--ak-accent-fg); }
+.ak-voice__title { font: 700 var(--ak-fs-xs)/1 var(--ak-font-body); color: var(--ak-fg-muted); margin-bottom: 4px; display: flex; gap: 8px; align-items: center; min-height: 16px; }   /* 最小高度 16px：播放时插进声波（14px）不会把下面的行顶下去。只放标题和声波，解锁条件另起一行（.ak-voice__cond） */
+.ak-voice__text { font-size: var(--ak-fs-sm); line-height: 1.7; white-space: pre-line; }   /* 同时显示几种文本时一种一行（调用方用换行拼） */
+.ak-voice__wave { display: inline-flex; gap: 2px; align-items: flex-end; height: 14px; }
+.ak-voice__wave > i { width: 2px; background: var(--ak-accent); height: 40%; }
+.is-playing ~ * .ak-voice__wave > i { height: 100%; transform-origin: bottom; animation: ak-bars 1s ease-in-out infinite; }   /* 播放中：条拉满 14px、从底边起伏（ak-bars = scaleY .4 ↔ 1，即 5.6 ↔ 14px），五条错开相位才像声波 */
+.is-playing ~ * .ak-voice__wave > i:nth-child(2) { animation-delay: -.6s; } .is-playing ~ * .ak-voice__wave > i:nth-child(3) { animation-delay: -.2s; }
+.is-playing ~ * .ak-voice__wave > i:nth-child(4) { animation-delay: -.8s; } .is-playing ~ * .ak-voice__wave > i:nth-child(5) { animation-delay: -.4s; }
+.ak-voice__download { all: unset; box-sizing: border-box; width: 32px; height: 32px; display: grid; place-items: center; background: var(--ak-bg-inverse); color: var(--ak-fg-inverse); cursor: pointer; }   /* 下载：<a download>，与播放钮同款黑方块，里面是线稿图标 #i-download */
+.ak-voice__download > .ak-icon { width: 16px; height: 16px; }
+.ak-voice__download:hover { background: var(--ak-accent); color: var(--ak-accent-fg); }
+.ak-voice__play:focus-visible, .ak-voice__download:focus-visible { outline: 2px solid var(--ak-focus); outline-offset: 2px; }   /* all: unset 把作用域的焦点环（:where，零特指度）也压掉了，这里补回 */
+.ak-voice__cond { display: block; width: max-content; max-width: 100%; margin-bottom: 4px; font: 600 max(10px, var(--ak-fs-cjk-min))/1 var(--ak-font-label); letter-spacing: .06em; padding: 3px 5px; background: var(--ak-bg-surface-3); color: var(--ak-fg-muted); }   /* 解锁 / 显示条件（提升至精英阶段1以查看 / 游戏内仅在每年1月1日-1月4日显示）：标题下面单独一行的灰标。挤在标题行里时，长条件在手机上把标题挤成一列一字、把整页撑宽；比栏宽还长时在灰标里折行 */
+.ak-voice-list { border: 1px solid var(--ak-border); background: var(--ak-bg-surface); margin: 0 0 var(--ak-space-4); }
+.ak-voice-list > .ak-voice:last-child { border-bottom: 0; }
+.ak-voice-list > .ak-voice:hover { background: var(--ak-bg-hover); }
+.ak-voice__play:disabled { cursor: not-allowed; opacity: .35; background: var(--ak-bg-inverse); color: var(--ak-fg-inverse); }   /* 没有音频地址：压暗，悬停不反色 */
+/* 切换条（= 干员页的 .op-voice-langs，收进组件）：.ak-overline 标签 + 一排 .ak-chip[aria-pressed]（名字 + <small> CV 名）。当前语种只在这里标，条目标题旁不再重复。
+ * 文本（台词语言，多选、可一个不选）与语种（音频差分，单选、带 CV）是两条切换条，放进 .ak-voice-toolbar 排成一行，放不下时后一条整组换行 */
+.ak-voice-toolbar { display: flex; flex-wrap: wrap; align-items: flex-start; column-gap: var(--ak-space-4); }
+.ak-voice-toolbar > .ak-voice-langs { flex: 0 0 auto; max-width: 100%; }
+.ak-voice-langs { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin: 0 0 var(--ak-space-3); }
+.ak-voice-langs > .ak-overline { flex: none; align-self: flex-start; line-height: 28px; }   /* 标签和第一排芯片（28px 高）对齐，芯片折成几行时不跟着居中到中间 */
+.ak-voice-langs__opts { display: flex; flex-wrap: wrap; gap: 6px; flex: 1 1 0; min-width: 0; }   /* 芯片包在这里（Vue 版）：标签单独占左边一列，芯片多到折行时（手机上）折下去的行和第一个芯片左对齐，不排到标签底下；没包这层的静态写法照旧整排折行 */
+/* 手机（<640）：标题和播放 / 下载钮排成一行，解锁条件 + 台词（.ak-voice__body）换到下一行占满整宽，台词不用让出按钮那一列。
+ * 文字列 display: contents，标题、body 直接当 .ak-voice 的弹性项；没有 body 这层的静态写法让台词自己占满一行 */
+@media (max-width: 639px) {
+  .ak-voice { flex-wrap: wrap; align-items: center; row-gap: 8px; }
+  .ak-voice > div { display: contents; }
+  .ak-voice > div > .ak-voice__title { flex: 1 1 0; min-width: 0; margin-bottom: 0; }
+  .ak-voice > div > :is(.ak-voice__body, .ak-voice__text) { flex: 0 0 100%; min-width: 0; }
+}
+.ak-voice-langs .ak-chip small { font: 600 max(10px, var(--ak-fs-cjk-min))/1 var(--ak-font-label); color: inherit; opacity: .7; }

@@ -1,0 +1,356 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import '@fontsource/oswald/400.css';
+import '@fontsource/oswald/600.css';
+import '@fontsource/oswald/700.css';
+import '@fontsource/chakra-petch/400.css';
+import '@fontsource/chakra-petch/600.css';
+import '@fontsource/chakra-petch/700.css';
+import '@mooncellwiki/prts-design-css';
+import '@mooncellwiki/prts-design-css/base/typography.css';
+import '@mooncellwiki/prts-design-css/base/tables.css';
+import '../vendor/prts/chrome/shell.css';
+import '../vendor/prts/chrome/header.css';
+import '../vendor/prts/chrome/footer.css';
+import '../vendor/prts/chrome/theme-toggle.css';
+import '../vendor/prts/chrome/toc.css';
+import '../global.css';
+import Sidebar from '../components/Sidebar.astro';
+import ContactLinks from '../components/ContactLinks.astro';
+import Seo from '../components/Seo.astro';
+import type { Props as SeoProps } from '../components/Seo.astro';
+import { SITE } from '../site';
+
+interface Props extends SeoProps {
+  /** 是否显示右侧名片侧栏；声明 / 关于 / 归档 / 分类 / 标签等页关闭 */
+  rail?: boolean;
+}
+const { rail = true, ...seo } = Astro.props;
+if (!seo.description) seo.description = SITE.description || SITE.intro;
+const qexoEndpoint =
+  SITE.qexo?.enable && SITE.qexo.url
+    ? `${String(SITE.qexo.url).replace(/\/+$/, '')}/pub/statistic/`
+    : '';
+const links = [
+  ['/', '首页'],
+  ['/archive/', '归档'],
+  ['/category/', '分类'],
+  ['/tags/', '标签'],
+  ['/about/', '关于'],
+] as const;
+const path = Astro.url.pathname;
+---
+<!doctype html>
+<html lang={SITE.locale || 'zh-CN'}>
+<head>
+  <Seo {...seo} />
+  <ClientRouter />
+  <script is:inline>
+    try {
+      let t = localStorage.getItem('ak-theme');
+      if (!t) {
+        const legacy = localStorage.getItem('prts-blog-theme');
+        if (legacy === 'light' || legacy === 'dark') {
+          t = legacy;
+          localStorage.setItem('ak-theme', legacy);
+          localStorage.removeItem('prts-blog-theme');
+        }
+      }
+      if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+    } catch {}
+  </script>
+</head>
+<body class:list={['ak-scope', 'blog-body', !rail && 'blog-no-rail']}>
+  <a class="ak-skip" href="#main">跳到正文</a>
+
+  <header class="ak-header ak-not-prose" transition:persist="site-header">
+    <div class="ak-header__inner blog-header-inner">
+      <button type="button" class="blog-nav-open" data-drawer-open="nav" aria-label="打开导航菜单" aria-controls="nav" aria-expanded="false">
+        <svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+      <a class="ak-header__logo blog-brand" href="/">
+        <i class="blog-brand__dia" aria-hidden="true"></i>
+        <span class="blog-brand__text">
+          <strong>{SITE.name}</strong>
+          <small lang="en">{SITE.en}</small>
+        </span>
+      </a>
+      <nav class="blog-nav" aria-label="主导航">
+        {links.map(([href, label]) => (
+          <a href={href} aria-current={path === href ? 'page' : undefined}>{label}</a>
+        ))}
+      </nav>
+      <div class="ak-header__tools">
+        <div class="ak-theme-toggle" role="group" aria-label="外观">
+          <button type="button" data-theme-set="os" aria-label="跟随系统" title="跟随系统">
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="12" rx="0"/><path d="M8 20h8M12 16v4"/></svg>
+          </button>
+          <button type="button" data-theme-set="light" aria-label="浅色档案" title="浅色">
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M5 19l1.5-1.5"/></svg>
+          </button>
+          <button type="button" data-theme-set="dark" aria-label="深色终端" title="深色">
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10z"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="blog-drawer-root ak-not-prose" data-drawer-root hidden transition:persist="site-drawer">
+    <div class="blog-drawer-backdrop" data-drawer-close tabindex="-1"></div>
+    <aside id="nav" class="ak-drawer ak-drawer--left" role="dialog" aria-modal="true" aria-label="站点菜单">
+      <button type="button" class="ak-btn ak-btn--ghost ak-btn--sm blog-drawer__close" data-drawer-close aria-label="关闭菜单">
+        ✕ 关闭
+      </button>
+
+      <div class="blog-drawer__id">
+        {SITE.avatar ? (
+          <img class="ak-avatar ak-avatar--lg blog-drawer__avatar" src={SITE.avatar} alt="" width="56" height="56" decoding="async" />
+        ) : (
+          <span class="ak-avatar ak-avatar--lg" aria-hidden="true">{SITE.author[0]}</span>
+        )}
+        <div class="blog-drawer__id-text">
+          <strong class="blog-drawer__name">{SITE.author}</strong>
+          <span class="blog-drawer__role" lang="en">{SITE.en}</span>
+        </div>
+      </div>
+
+      <nav class="blog-drawer__nav" aria-label="移动导航">
+        {links.map(([href, label]) => (
+          <a href={href} aria-current={path === href ? 'page' : undefined}>{label}</a>
+        ))}
+      </nav>
+
+      <ContactLinks links={SITE.links} />
+    </aside>
+  </div>
+
+  <div class="blog-shell">
+    <slot name="toc" />
+    <main id="main" class="blog-main" transition:animate="none">
+      <slot />
+    </main>
+    <aside class="blog-rail" aria-label="侧栏" transition:persist="site-rail">
+      <Sidebar />
+    </aside>
+  </div>
+
+  <footer class="ak-footer ak-not-prose" transition:persist="site-footer">
+    <div class="ak-footer__inner">
+      <div class="ak-footer__brand">
+        <strong class="blog-footer-name">{SITE.name}</strong>
+        <p>{SITE.intro}</p>
+      </div>
+      <div class="ak-footer__col">
+        <h4>导航</h4>
+        <ul>
+          <li><a href="/archive/">归档</a></li>
+          <li><a href="/category/">分类</a></li>
+          <li><a href="/tags/">标签</a></li>
+          <li><a href="/about/">关于</a></li>
+        </ul>
+      </div>
+      {SITE.explore.length > 0 && (
+        <div class="ak-footer__col">
+          <h4>探索</h4>
+          <ul>
+            {SITE.explore.map((item) => (
+              <li>
+                <a href={item.url} target="_blank" rel="noopener noreferrer">{item.name}</a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      <div class="ak-footer__col">
+        <h4>声明</h4>
+        <ul>
+          <li><a href="/disclaimer/">版权声明</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="ak-footer__bottom">
+      <div class="ak-footer__bottom-text">
+        <span>© {new Date().getFullYear()} {SITE.author}</span>
+        {qexoEndpoint && (
+          <p class="blog-footer-stats" aria-label="站点访问统计" data-qexo-endpoint={qexoEndpoint}>
+            <span>站点访问量 <span id="qexo-site-pv">—</span></span>
+            <span class="blog-footer-stats__mark" aria-hidden="true">·</span>
+            <span>站点访客数 <span id="qexo-site-uv">—</span></span>
+            <span class="blog-footer-stats__mark" aria-hidden="true">·</span>
+            <span>页面访问量 <span id="qexo-page-pv">—</span></span>
+          </p>
+        )}
+      </div>
+    </div>
+  </footer>
+
+  <button type="button" class="ak-fab" id="back-top" aria-label="回到顶部" title="回到顶部" inert transition:persist="site-fab">
+    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+  </button>
+
+  <script>
+    const root = document.documentElement;
+    const KEY = 'ak-theme';
+
+    let qexoLastPath = '';
+    const loadQexoStats = () => {
+      const endpoint = document
+        .querySelector<HTMLElement>('[data-qexo-endpoint]')
+        ?.dataset.qexoEndpoint;
+      if (!endpoint) return;
+      const path = location.pathname + location.search;
+      if (path === qexoLastPath) return;
+      qexoLastPath = path;
+
+      const ids = ['qexo-site-uv', 'qexo-site-pv', 'qexo-page-pv'] as const;
+      const set = (id: (typeof ids)[number], value: string | number) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = String(value);
+      };
+      const fail = () => ids.forEach((id) => set(id, '—'));
+
+      fetch(endpoint, { referrerPolicy: 'no-referrer-when-downgrade' })
+        .then((res) => {
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          return res.json();
+        })
+        .then((data) => {
+          if (!data || !data.status) throw new Error((data && data.error) || 'bad response');
+          set('qexo-site-uv', data.site_uv);
+          set('qexo-site-pv', data.site_pv);
+          set('qexo-page-pv', data.page_pv);
+        })
+        .catch((err) => {
+          console.warn('Qexo statistic failed:', err);
+          fail();
+        });
+    };
+
+    const themeButtons = () => [...document.querySelectorAll<HTMLButtonElement>('[data-theme-set]')];
+
+    const current = (): 'os' | 'light' | 'dark' => {
+      try {
+        const t = localStorage.getItem(KEY);
+        if (t === 'light' || t === 'dark') return t;
+      } catch {}
+      return 'os';
+    };
+
+    const applyTheme = (mode: 'os' | 'light' | 'dark') => {
+      if (mode === 'os') delete root.dataset.theme;
+      else root.dataset.theme = mode;
+      try {
+        if (mode === 'os') localStorage.removeItem(KEY);
+        else localStorage.setItem(KEY, mode);
+      } catch {}
+      themeButtons().forEach((b) => {
+        const on = b.dataset.themeSet === mode;
+        b.classList.toggle('is-active', on);
+        b.setAttribute('aria-pressed', String(on));
+      });
+    };
+
+    const setDrawer = (open: boolean) => {
+      const drawerRoot = document.querySelector<HTMLElement>('[data-drawer-root]');
+      const drawer = document.getElementById('nav');
+      const openBtn = document.querySelector<HTMLButtonElement>('[data-drawer-open="nav"]');
+      if (!drawerRoot || !drawer) return;
+      drawerRoot.hidden = !open;
+      drawer.classList.toggle('is-open', open);
+      openBtn?.setAttribute('aria-expanded', String(open));
+      root.classList.toggle('blog-drawer-open', open);
+    };
+
+    const syncNavCurrent = () => {
+      const path = location.pathname;
+      document.querySelectorAll<HTMLAnchorElement>('.blog-nav a, .blog-drawer__nav a').forEach((a) => {
+        const href = a.getAttribute('href') ?? '';
+        if (href === path) a.setAttribute('aria-current', 'page');
+        else a.removeAttribute('aria-current');
+      });
+    };
+
+    const syncFab = () => {
+      const fab = document.getElementById('back-top');
+      if (!fab) return;
+      const show = scrollY > 600;
+      fab.classList.toggle('is-visible', show);
+      if (show) fab.removeAttribute('inert');
+      else fab.setAttribute('inert', '');
+    };
+
+    const closeAkUid = () => {
+      document.querySelectorAll<HTMLElement>('.blog-ak-uid.is-open').forEach((box) => {
+        box.classList.remove('is-open');
+        const tip = box.querySelector<HTMLElement>('.blog-ak-uid__tip');
+        const btn = box.querySelector<HTMLButtonElement>('[data-ak-uid-toggle]');
+        tip?.setAttribute('hidden', '');
+        btn?.setAttribute('aria-expanded', 'false');
+      });
+    };
+
+    /* 壳层事件只绑一次；ClientRouter 下脚本不重复执行 */
+    document.addEventListener('click', (e) => {
+      const t = e.target as Element;
+      const themeBtn = t.closest<HTMLButtonElement>('[data-theme-set]');
+      if (themeBtn) {
+        applyTheme((themeBtn.dataset.themeSet as 'os' | 'light' | 'dark') || 'os');
+        return;
+      }
+      if (t.closest('[data-drawer-open="nav"]')) {
+        setDrawer(true);
+        return;
+      }
+      if (t.closest('[data-drawer-close]')) {
+        setDrawer(false);
+        return;
+      }
+      if (t.closest('#back-top')) {
+        const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+        return;
+      }
+      const uidBtn = t.closest<HTMLButtonElement>('[data-ak-uid-toggle]');
+      if (uidBtn) {
+        const box = uidBtn.closest<HTMLElement>('.blog-ak-uid');
+        const tip = box?.querySelector<HTMLElement>('.blog-ak-uid__tip');
+        const open = !box?.classList.contains('is-open');
+        closeAkUid();
+        if (open && box && tip) {
+          box.classList.add('is-open');
+          tip.removeAttribute('hidden');
+          uidBtn.setAttribute('aria-expanded', 'true');
+        }
+        return;
+      }
+      if (!t.closest('.blog-ak-uid')) closeAkUid();
+    });
+
+    addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        setDrawer(false);
+        closeAkUid();
+      }
+    });
+    matchMedia('(min-width: 801px)').addEventListener('change', (e) => {
+      if (e.matches) setDrawer(false);
+    });
+    addEventListener('scroll', syncFab, { passive: true });
+
+    document.addEventListener('astro:page-load', () => {
+      applyTheme(current());
+      syncNavCurrent();
+      setDrawer(false);
+      closeAkUid();
+      syncFab();
+      loadQexoStats();
+    });
+
+    applyTheme(current());
+    syncNavCurrent();
+    syncFab();
+    loadQexoStats();
+  </script>
+</body>
+</html>

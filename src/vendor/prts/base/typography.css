@@ -1,0 +1,157 @@
+/*! PRTS Design · base/typography.css — Typography 正文排版（prose / not-prose 作用域、标题色条、链接、列表、行内、引用、代码） · 依赖：tokens.css */
+/* ─── Typography ────────────────────────────────────────────────────────── */
+/* prose / not-prose（同 Tailwind Typography）：
+ *  wikitext 解析产物（.mw-parser-output）天然是「正文」，下面这些排版规则——标题色条、段距、列表菱形符、dl / blockquote、链接色（含 :visited 褪色）、外链图标——
+ *  默认作用于整篇；每条都带 :not(:where(.ak-not-prose, .ak-not-prose *))（特指度 0，不改原规则的权重），
+ *  模板 / 组件把 `ak-not-prose` 标在输出的最外层，子树内就完全不受正文排版影响：链接退回 color: inherit、无下划线，颜色 / 悬停由组件自己定
+ *  （否则 a.ak-op-card / a.ak-stage 这类「整块是链接」的组件写 color（0,1,0）永远打不过全局 a:visited（0,1,1），页眉 / 搜索面板 / 分页都曾各自补丁）。
+ *  标在最外层，不要只标在 <a> 上；需要「看起来像正文链接」的地方，组件自己引用 --ak-link / --ak-link-hover。 */
+.mw-body-content { font-size: var(--ak-fs-body); line-height: var(--ak-lh-body); color: var(--ak-fg); }
+.mw-parser-output p:not(:where(.ak-not-prose, .ak-not-prose *)) { margin: 0 0 var(--ak-space-4); }
+.mw-parser-output p:last-child:not(:where(.ak-not-prose, .ak-not-prose *)) { margin-bottom: 0; }
+strong, b { font-weight: 700; }
+/* 不覆盖 <small>：保留浏览器默认的 font-size: smaller（与 MW 核心 / <big> 对称）；用固定 rem（--ak-fs-sm）会让小字容器里的 <small> 反而变大、大字号里骤缩 */
+.ak-text-sm { font-size: var(--ak-fs-sm); }
+.ak-text-xs { font-size: var(--ak-fs-xs); }
+.ak-muted { color: var(--ak-fg-muted); }
+
+/* Headings — 方舟式：左侧色条 + 细底线；h1 页面标题由 chrome/page-header.css 处理 */
+:where(.mw-body-content) :is(h1, h2, h3, h4, h5, h6):not(:where(.ak-not-prose, .ak-not-prose *)) {
+  font-family: var(--ak-font-body);
+  font-weight: 700;
+  line-height: var(--ak-lh-tight);
+  color: var(--ak-fg);
+  margin: 1.6em 0 0.6em;
+  scroll-margin-top: calc(var(--ak-header-h) + 16px);
+  border: 0;
+}
+/* 标题以外的锚点目标同样给固定页眉让位：引用角标 #cite_ref-* / 参考文献条目 #cite_note-*、标题里的旧式编码锚点 <span id=".E5…">、{{anchor}}。
+ * 只在被跳到时（:target）带上偏移，不写成 [id]：Codex 菜单项这类带 id 的元素在自己的滚动盒里 scrollIntoView({ block: 'nearest' }) 也会吃到这段 margin。
+ * 标题仍由上一条常驻：目录 scrollspy 拿它当基准线（≤639 的窄屏值见 chrome/responsive.css） */
+:where(.mw-body-content) :target { scroll-margin-top: calc(var(--ak-header-h) + 16px); }
+:where(.mw-body-content) h2:not(:where(.ak-not-prose, .ak-not-prose *)) {
+  font-size: var(--ak-fs-h2);
+  padding: 0 0 var(--ak-space-2) var(--ak-space-3);
+  border-left: var(--ak-bar-w) solid var(--ak-accent);
+  border-bottom: 1px solid var(--ak-border);
+  position: relative;
+}
+:where(.mw-body-content) h2:not(:where(.ak-not-prose, .ak-not-prose *))::after {  /* 官网标题下的短横条 */
+  content: ""; position: absolute; left: calc(-1 * var(--ak-bar-w)); bottom: -1px; height: 2px; width: 96px;
+  background: var(--ak-accent);
+}
+:where(.mw-body-content) h3:not(:where(.ak-not-prose, .ak-not-prose *)) { font-size: var(--ak-fs-h3); padding-left: var(--ak-space-3); border-left: 3px solid var(--ak-border-strong); }
+:where(.mw-body-content) h4:not(:where(.ak-not-prose, .ak-not-prose *)) { font-size: var(--ak-fs-h4); }
+:where(.mw-body-content) h5:not(:where(.ak-not-prose, .ak-not-prose *)) { font-size: var(--ak-fs-body); color: var(--ak-fg-secondary); }
+:where(.mw-body-content) h6:not(:where(.ak-not-prose, .ak-not-prose *)) { font-size: var(--ak-fs-sm); color: var(--ak-fg-muted); text-transform: uppercase; letter-spacing: var(--ak-tracking-caps); }
+.mw-heading { display: flex; align-items: baseline; gap: var(--ak-space-2); flex-wrap: wrap; }
+.mw-heading > h2, .mw-heading > h3, .mw-heading > h4 { flex: 1 1 auto; margin: 0; }
+.mw-heading { margin: 1.6em 0 0.6em; }
+.mw-heading2 { border-bottom: 1px solid var(--ak-border); }
+.mw-heading2 > h2 { border-bottom: 0; }
+
+/* Edit section links */
+.mw-editsection { font-size: var(--ak-fs-xs); font-weight: 400; font-family: var(--ak-font-body); margin-left: auto; white-space: nowrap; }
+.mw-editsection-bracket { color: var(--ak-fg-subtle); }
+.mw-editsection a { color: var(--ak-fg-muted); text-decoration: none; padding: 2px 4px; }
+/* 多条链接（VisualEditor 会经 SkinEditSectionLinks 再加一条「编辑源代码」）之间补分隔符。
+   皮肤的 SectionLinks 模板没法在 Mustache 里判断「非第一项」，所以由 CSS 兄弟选择器来画。 */
+.mw-editsection a + a::before { content: "|"; color: var(--ak-fg-subtle); margin-right: 4px; }
+.mw-editsection a:hover { color: var(--ak-accent); background: var(--ak-accent-subtle); }
+/* 悬停标题才显形。要求页面走新版标题 DOM（<div class=mw-heading><h2>…</h2><span
+   class=mw-editsection>…</span></div>）：站点须设 $wgParserEnableLegacyHeadingDOM = false，
+   否则解析器仍吐 <h2><span class=mw-headline>…</span><span class=mw-editsection>…</span></h2>，
+   .mw-heading 根本不存在，这条和上面的 margin-left:auto 一起全是死规则。 */
+.mw-heading:not(:hover) .mw-editsection { opacity: .5; }
+.mw-editsection { transition: opacity var(--ak-dur-fast) var(--ak-ease); }
+/* 触屏没有 hover，:not(:hover) 会一直命中——这里得用同等特指度才压得住（原来只写
+   `.mw-heading .mw-editsection`，0,2,0 输给 0,3,0，编辑链接在触屏上一直是半透明的）。 */
+@media (hover: none) { .mw-heading:not(:hover) .mw-editsection { opacity: 1; } }
+
+/* ─── 字号（阅读设置 ak-font-size，client-prefs.js；默认 regular = 令牌原值 16px）：只换 .mw-body-content 里的字号令牌，正文 / 组件 / 模板跟着整体换一档，
+ *  页眉 / 侧栏 / 目录 / 页面标题不动。四档 极小 / 小 / 中 / 大 = 12 / 14 / 16 / 20：
+ *    「大」照 prts 老皮肤 Minerva（MobileFrontend mf-font-size 的 large 20px，行高收到 1.5）；MF 还有一档 18「中等」，有了 16 的「中」不要。
+ *    「极小」12 = 现网 MediaWiki:Mobile.css 在手机（≤640）上给 .wikitable / .infobox 的 x-small（关键字本是 10px，Chrome 中文环境最小字号 12 把它托到 12——老手机版读者看到的表格就是 12px；body 的 small 是 13）；
+ *    「小」14 介于其间（Vector 现网的正文大小）。极小档的小字令牌托底 11px，再小中文就糊了。
+ *  写在这里而不是令牌里：令牌表按主题 / 视口生成，这几档是用户偏好、不是主题。≤639 令牌把 h2 / h3 各小一档（tokens.css §functional/compact），这里的值是绝对值、在手机上一样生效 */
+.ak-font-size-clientpref-xsmall .mw-body-content { --ak-fs-body-lg: 0.875rem; --ak-fs-body: 0.75rem; --ak-fs-sm: 0.6875rem; --ak-fs-xs: 0.6875rem; --ak-fs-h2: 1.125rem; --ak-fs-h3: 1rem; --ak-fs-h4: 0.875rem; }
+.ak-font-size-clientpref-small .mw-body-content { --ak-fs-body-lg: 1rem; --ak-fs-body: 0.875rem; --ak-fs-sm: 0.8125rem; --ak-fs-xs: 0.75rem; --ak-fs-h2: 1.375rem; --ak-fs-h3: 1.125rem; --ak-fs-h4: 1rem; }
+.ak-font-size-clientpref-large .mw-body-content { --ak-fs-body-lg: 1.375rem; --ak-fs-body: 1.25rem; --ak-fs-sm: 1.0625rem; --ak-fs-xs: 0.9375rem; --ak-fs-h2: 1.875rem; --ak-fs-h3: 1.5rem; --ak-fs-h4: 1.3125rem; --ak-lh-body: 1.5; }
+
+/* Links */
+a:not(:where(.ak-not-prose, .ak-not-prose *)) { color: var(--ak-link); text-decoration: none; transition: color var(--ak-dur-fast) var(--ak-ease); }
+a:hover:not(:where(.ak-not-prose, .ak-not-prose *)) { color: var(--ak-link-hover); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+/* 已访问：同一个链接色褪一层（tokens.css --ak-link-visited，亮色往灰褪 / 暗色往画布褪），不换色相——整套只有青、不出现紫；
+ * 悬停时回到完整的 --ak-link-hover（等于「透明度收回来、再深一点」）。注意 :visited 里写 alpha 无效（浏览器为防历史嗅探只取 RGB），褪色必须是实色。 */
+a:visited:not(:where(.ak-not-prose, .ak-not-prose *)) { color: var(--ak-link-visited); }
+a:visited:hover:not(:where(.ak-not-prose, .ak-not-prose *)) { color: var(--ak-link-hover); }
+a.new:not(:where(.ak-not-prose, .ak-not-prose *)), a.new:visited:not(:where(.ak-not-prose, .ak-not-prose *)) { color: var(--ak-link-new); }
+a.mw-selflink:not(:where(.ak-not-prose, .ak-not-prose *)) { color: inherit; font-weight: 700; }
+/* not-prose 基线：链接继承颜色、不画下划线（同 Tailwind preflight 的 a { color: inherit }）；组件类（0,1,0）即可覆盖。
+ * 只写 `a`（0,0,1），不要再列 a:hover / a:visited——`:where(.ak-not-prose) a:visited` 是 (0,1,1)，反过来压住组件类：首页「中坚甄选」格 .mp-ops__cta 的白字一旦已访问就变成 inherit 的黑。
+ * 皮肤不加载 mediawiki.skinning，全局 a:visited 只有上面那条（带 :not(not-prose)），这里没有要压的 */
+:where(.ak-not-prose) a { color: inherit; text-decoration: none; }
+a.external:not(:where(.ak-not-prose, .ak-not-prose *)) { color: var(--ak-link-external); }
+.mw-parser-output a.external:not(:where(.ak-not-prose, .ak-not-prose *)) { background: none; padding-right: 0; }
+.mw-parser-output a.external:not(:where(.ak-not-prose, .ak-not-prose *))::after {
+  content: ""; display: inline-block; width: .8em; height: .8em; margin-left: .2em; vertical-align: -0.05em;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 1h5v5L9 4 5 8 4 7l4-4zM1 3h3v1H2v6h6V8h1v3H1z'/%3E%3C/svg%3E") center/contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 1h5v5L9 4 5 8 4 7l4-4zM1 3h3v1H2v6h6V8h1v3H1z'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+.mw-parser-output a.external.text:not(:where(.ak-not-prose, .ak-not-prose *))::after, .mw-parser-output a.external.autonumber:not(:where(.ak-not-prose, .ak-not-prose *))::after { display: inline-block; }
+.plainlinks a.external::after { display: none !important; }
+
+/* Lists */
+.mw-parser-output ul:not(:where(.ak-not-prose, .ak-not-prose *)) { list-style: none; margin: 0 0 var(--ak-space-4) 0; padding-left: 1.4em; }
+.mw-parser-output ul > li:not(:where(.ak-not-prose, .ak-not-prose *)) { position: relative; margin: .25em 0; }
+.mw-parser-output ul > li:not(:where(.ak-not-prose, .ak-not-prose *))::before {   /* 菱形项目符号（正方形转 45°，致敬源石）——与加载菱形涟漪、时间线菱形节点同一母题 */
+  content: ""; position: absolute; left: -1.05em; top: .72em; width: 5px; height: 5px;
+  background: var(--ak-accent); transform: rotate(45deg);
+}
+.mw-parser-output ul ul > li:not(:where(.ak-not-prose, .ak-not-prose *))::before { background: var(--ak-fg-subtle); }
+.mw-parser-output ol:not(:where(.ak-not-prose, .ak-not-prose *)) { margin: 0 0 var(--ak-space-4); padding-left: 1.8em; }
+.mw-parser-output ol > li:not(:where(.ak-not-prose, .ak-not-prose *)) { margin: .25em 0; padding-left: .2em; }
+.mw-parser-output ol > li:not(:where(.ak-not-prose, .ak-not-prose *))::marker { font-family: var(--ak-font-label); font-weight: 700; color: var(--ak-accent); }
+.mw-parser-output dl:not(:where(.ak-not-prose, .ak-not-prose *)) { margin: 0 0 var(--ak-space-4); }
+.mw-parser-output dt:not(:where(.ak-not-prose, .ak-not-prose *)) { font-weight: 700; margin-top: var(--ak-space-2); }
+.mw-parser-output dd:not(:where(.ak-not-prose, .ak-not-prose *)) { margin: .2em 0 .5em 1.6em; }
+.mw-parser-output li > ul:not(:where(.ak-not-prose, .ak-not-prose *)), .mw-parser-output li > ol:not(:where(.ak-not-prose, .ak-not-prose *)) { margin-bottom: 0; }
+
+/* Emphasis / misc inline */
+hr { border: 0; height: 1px; background: var(--ak-border); margin: var(--ak-space-section) 0; }
+/* 单元格里的 hr 是格内分隔（肉鸽深入探索「初始钱盒」把通宝与「查看钱盒」按钮隔开、干员页技能格），32px 会在线的上下各空出一行；
+ * 旧皮肤是 .2em，这里收到 8px */
+.mw-parser-output :where(td, th) hr { margin: var(--ak-space-2) 0; }
+.mw-parser-output hr.ak-hr-accent { height: 2px; background: linear-gradient(90deg, var(--ak-accent) 0 96px, var(--ak-border) 96px); }
+abbr[title] { text-decoration: underline dotted; text-underline-offset: 2px; cursor: help; }
+mark { background: var(--ak-mark-bg); color: inherit; padding: 0 .15em; }   /* 淡青底（tokens.css --ak-mark-bg 有取舍说明）：与 :target 引用 / tr.is-hl / 面板当前项同一套高亮语言，不是荧光笔黄 */
+kbd { font-family: var(--ak-font-mono); font-size: .85em; padding: .1em .4em; border: 1px solid var(--ak-border-strong); border-bottom-width: 2px; background: var(--ak-bg-surface-2); }
+sup, sub { line-height: 0; }
+
+/* Blockquote / poem */
+.mw-parser-output blockquote:not(:where(.ak-not-prose, .ak-not-prose *)) {
+  margin: var(--ak-space-4) 0; padding: var(--ak-space-3) var(--ak-space-5);
+  border-left: var(--ak-bar-w) solid var(--ak-accent);
+  background: var(--ak-bg-surface-2); color: var(--ak-fg-secondary);
+}
+.mw-parser-output blockquote p:last-child:not(:where(.ak-not-prose, .ak-not-prose *)) { margin-bottom: 0; }
+/* 单元格里的 poem 不画引用线：技能 / 天赋 / 敌人能力 / 人员档案等模板把描述包进 poem 只为保留换行，干员页一页二十多处，
+ * 居中的描述左边多一道竖线并缩进 16px；当引用用的 poem（Poem quote、引言框、Verse translation）都包在 blockquote 里，不在表格中 */
+.mw-parser-output .poem:not(:where(.ak-not-prose, .ak-not-prose *, td *, th *)) { padding-left: var(--ak-space-4); border-left: 1px solid var(--ak-border); }
+
+/* Code */
+code, .mw-code, pre, tt { font-family: var(--ak-font-mono); font-size: .9em; }
+:not(pre) > code { background: var(--ak-bg-surface-2); border: 1px solid var(--ak-border); padding: .1em .35em; color: var(--ak-fg); }
+pre, .mw-code, .mw-highlight pre {
+  background: var(--ak-bg-inset); border: 1px solid var(--ak-border); border-left-width: 3px;
+  border-image: linear-gradient(to right, var(--ak-accent) 3px, var(--ak-border) 3px) 1 1 1 3;   /* 色条与细框直角拼接，不让 border 斜接出斜边（tokens.css §Shape） */
+  padding: var(--ak-space-3) var(--ak-space-4); overflow-x: auto; line-height: 1.55; color: var(--ak-fg);
+  margin: 0 0 var(--ak-space-4);
+}
+/* 正文里的 pre 折行，同核心 mediawiki.skinning 的 elements（T2260；皮肤没开这一项）：行首空格、<pre> 标签、Flow 留言都产出 pre，
+ * 中文帖子习惯行首空两格当段首缩进，整帖就成了一块 pre，不折行是一段一行、横向滚出几千像素。
+ * 代码不折：SyntaxHighlight 的 .mw-highlight pre、代码页的 .mw-code 照旧横向滚动（行号钉在左侧）。:where() 让特指度同 pre，Gadget / 页面样式一条 pre 规则就能改回 */
+pre:where(:not(.mw-code, .mw-highlight pre)) { white-space: pre-wrap; overflow-wrap: break-word; }
+.mw-highlight { margin: 0 0 var(--ak-space-4); }
+.mw-highlight .linenos { color: var(--ak-fg-subtle); user-select: none; padding-right: 1em; border-right: 1px solid var(--ak-border); }

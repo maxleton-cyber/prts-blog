@@ -1,0 +1,23 @@
+---
+interface Item {
+  label: string;
+  href?: string;
+}
+interface Props {
+  items: Item[];
+  label?: string;
+}
+const { items, label = '面包屑' } = Astro.props;
+---
+<nav class="ak-not-prose" aria-label={label}>
+  <ol class="ak-breadcrumb">
+    {items.map((item, i) => {
+      const current = i === items.length - 1;
+      return (
+        <li {...(current ? { 'aria-current': 'page' } : {})}>
+          {item.href && !current ? <a href={item.href}>{item.label}</a> : item.label}
+        </li>
+      );
+    })}
+  </ol>
+</nav>
