@@ -25,7 +25,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          git init
+          # 本仓库为 SHA256；runner 默认 sha1，必须显式对齐
+          git init --object-format=sha256
           git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
           git fetch --depth 1 origin "${GITHUB_REF_NAME}"
           git checkout --force FETCH_HEAD
