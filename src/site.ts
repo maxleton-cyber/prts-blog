@@ -25,11 +25,10 @@ export const SITE = {
   /** 默认分享图（相对站点根路径）；文章有 cover 时优先生效 */
   ogImage: '/cover.svg',
   /** 明日方舟 UID；名片图标点击后展示，不跳转 */
-  arknightsUid: '123456789',
+  arknightsUid: '42260542',
   links: [
-    { name: 'GitHub', url: 'https://github.com/', kind: 'github' },
-    /** 改成你的邮箱地址 */
-    { name: '邮箱', url: 'mailto:hello@example.com', kind: 'email' },
+    { name: 'GitHub', url: 'https://github.com/maxleton-cyber', kind: 'github' },
+    { name: '邮箱', url: 'mailto:contact@maxleton.top', kind: 'email' },
     { name: 'RSS', url: '/rss.xml', kind: 'rss' },
   ] satisfies SiteLink[],
   /** 页脚「探索」列；按需增删 */
